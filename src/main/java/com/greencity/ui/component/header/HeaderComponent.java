@@ -12,7 +12,9 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import io.qameta.allure.Step;
+import org.openqa.selenium.TimeoutException;
+import java.util.List;
+import java.util.ArrayList;
 
 
 public class HeaderComponent extends BaseComponent {
@@ -30,15 +32,10 @@ public class HeaderComponent extends BaseComponent {
             "[aria-label='language switcher'] [role='option'] span");
     private static final By WARNING = By.cssSelector(
             "button.warning_button_comment");
+
     @Getter
     @FindBy(xpath = ".//img[@src='assets/img/logo.svg']")
     private WebElement logo;
-
-    @FindBy(xpath = ".//li[contains(@class,'lang-option')][normalize-space()='Ua' or normalize-space()='En']")
-    private WebElement languageSwitcher;
-
-    @FindBy(xpath = ".//li[contains(@class,'lang-option')]//span[normalize-space()='En']")
-    private WebElement englishOption;
 
     public HeaderComponent(WebDriver driver, WebElement rootElement) {
         super(driver, rootElement);
@@ -112,6 +109,61 @@ public class HeaderComponent extends BaseComponent {
         });
     }
 
+    public boolean isLogoVisible() {
+        return waitForVisibleElement(By.cssSelector("img[src='assets/img/logo.svg']"));
+    }
+
+    public boolean isSignInVisible() {
+        return waitForVisibleElement(SIGN_IN);
+    }
+
+    public boolean isSignUpVisible() {
+        return waitForVisibleElement(SIGN_UP);
+    }
+
+    public boolean isLanguageSwitcherVisible() {
+        return waitForVisibleElement(LANGUAGE);
+    }
+
+    private boolean waitForVisibleElement(By locator) {
+        try {
+            return wait.until(ExpectedConditions.refreshed(d ->
+                    rootElement.findElements(locator).stream()
+                            .anyMatch(WebElement::isDisplayed)));
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    public List<String> getAvailableLanguages() {
+        List<String> languages = new ArrayList<>();
+        languages.add(getLanguage());
+
+        wait.until(d -> visibleControl(CURRENT_LANGUAGE)).click();
+
+        By options = By.cssSelector(
+                "[aria-label='language switcher'] [role='menuitem']");
+        List<WebElement> items = wait.until(
+                ExpectedConditions.visibilityOfNestedElementsLocatedBy(rootElement, options));
+
+        for (WebElement item : items) {
+            String language = item.getDomAttribute("aria-label");
+            if (language != null && !language.isBlank() && !languages.contains(language)) {
+                languages.add(language);
+            }
+        }
+
+        wait.until(d -> visibleControl(CURRENT_LANGUAGE)).click();
+        languages.sort(String::compareTo);
+        return languages;
+    }
+
+    public boolean isLogoInViewport() {
+        return logo.isDisplayed() && Boolean.TRUE.equals(threadJs.executeScript(
+                "const r = arguments[0].getBoundingClientRect();" +
+                        "return r.top >= 0 && r.bottom <= window.innerHeight;", logo));
+    }
+
     public String getWarningText() {
         return wait.until(d -> {
             String text = rootElement.findElement(WARNING).getDomProperty("textContent");
@@ -146,24 +198,5 @@ public class HeaderComponent extends BaseComponent {
             }
         }
         return null;
-    }
-
-    @Step("Get current language")
-    public String getCurrentLanguage() {
-        waitUntilElementVisible(languageSwitcher);
-        return languageSwitcher.getText().trim();
-    }
-
-    @Step("Switch language to En")
-    public HeaderComponent switchToEnglish() {
-        if ("En".equals(getCurrentLanguage())) {
-            return this;
-        }
-        waitUntilElementClickable(languageSwitcher);
-        languageSwitcher.click();
-        waitUntilElementClickable(englishOption);
-        englishOption.click();
-        wait.until(driver -> "En".equals(getCurrentLanguage()));
-        return this;
     }
 }

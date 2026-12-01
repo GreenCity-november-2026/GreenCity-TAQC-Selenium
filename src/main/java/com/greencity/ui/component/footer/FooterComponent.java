@@ -128,14 +128,13 @@ public class FooterComponent extends BaseComponent {
         return hrefs;
     }
 
+    @Step("Get footer social link disabled states")
     public Map<String, Boolean> getSocialDisabledStates() {
         Map<String, Boolean> states = new LinkedHashMap<>();
         for (WebElement link : socialLinks) {
             String alt = link.findElement(By.tagName("img")).getDomAttribute("alt");
-            String name = alt == null ? "" :alt.replace(" link", "").trim();
-            boolean disabled = link.getDomAttribute("disabled") != null;
-
-            states.put(name, disabled);
+            String name = alt == null ? "" : alt.replace(" link", "").trim();
+            states.put(name, link.getDomAttribute("disabled") != null);
         }
         return states;
     }
