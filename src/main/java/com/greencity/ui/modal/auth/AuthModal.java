@@ -41,9 +41,6 @@ public class AuthModal extends BaseModal {
     @FindBy(css = "a[aria-label='sign up modal window']")
     private WebElement signUpLink;
 
-    @FindBy(css = "app-sign-in h1")
-    private WebElement modalTitle;
-
     public AuthModal(WebDriver driver) {
         super(driver, ROOT);
     }
@@ -137,9 +134,18 @@ public class AuthModal extends BaseModal {
 
     public String getTitle() {
         By heading = By.cssSelector("app-sign-in h1, app-sign-up h1");
-        return wait.until(ExpectedConditions.visibilityOfNestedElementsLocatedBy(
-                rootElement, heading
-        )).getFirst().getText().trim();
+
+        return wait.until(ExpectedConditions.refreshed(d -> {
+            for (WebElement element : rootElement.findElements(heading)) {
+                if (element.isDisplayed()) {
+                    String title = element.getText().trim();
+                    if (!title.isEmpty()) {
+                        return title;
+                    }
+                }
+            }
+            return null;
+        }));
     }
 
     public String getRegistrationMessage() {

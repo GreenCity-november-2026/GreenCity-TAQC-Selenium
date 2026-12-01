@@ -34,43 +34,38 @@ public class HeadersOpenGreenCitySectionsTest extends BaseTestRunner {
     @Tag("P0")
     @DisplayName("TC-P0-NAV-01. Header opens GreenCity sections")
     void headerOpensGreenCitySections() {
-        //Preconditions: Role: Guest, language: En
-        HeaderComponent header = homePage.getHeader().switchToEnglish();
+        HeaderComponent header = homePage.getHeader();
+        header.selectLanguage("En");
         assertTrue(homePage.isLoaded(), "Home page is not loaded");
 
-        //Step 1 - Click Eco news
         NewsListPage news = header.openEcoNews();
         assertTrue(news.isLoaded(), "Eco news page is not loaded");
-        assertTrue(driver.getCurrentUrl().endsWith(NEWS_HASH), "Expected url ends with " + NEWS_HASH +
-                ", but was found " + driver.getCurrentUrl());
+        assertTrue(driver.getCurrentUrl().endsWith(NEWS_HASH),
+                "Expected url ends with " + NEWS_HASH + ", but was " + driver.getCurrentUrl());
         assertEquals(ECO_NEWS_H1, news.getPageTitle(), "Eco news H1 differs");
         assertTrue(news.getHeader().isEcoNewsActive(), "Eco news header is not active");
 
-        //Step 2 - Click Events
         EventsListPage events = news.getHeader().openEvents();
         assertTrue(events.isLoaded(), "Events page is not loaded");
-        assertTrue(driver.getCurrentUrl().endsWith(EVENTS_HASH), "Expected url ends with " + EVENTS_HASH +
-                ", but was found " + driver.getCurrentUrl());
+        assertTrue(driver.getCurrentUrl().endsWith(EVENTS_HASH),
+                "Expected url ends with " + EVENTS_HASH + ", but was " + driver.getCurrentUrl());
         assertEquals(EVENTS_HEADING, events.getPageTitle(), "Events heading");
 
-        //Step 3 - Click Places
         PlacesPage places = events.getHeader().openPlaces();
         assertTrue(places.isLoaded(), "Places page is not loaded");
-        assertTrue(driver.getCurrentUrl().endsWith(PLACES_HASH), "Expected url ends with " + PLACES_HASH +
-                ", but was found " + driver.getCurrentUrl());
+        assertTrue(driver.getCurrentUrl().endsWith(PLACES_HASH),
+                "Expected url ends with " + PLACES_HASH + ", but was " + driver.getCurrentUrl());
         assertEquals(PLACES_SEARCH, places.getSearchPlaceholder(), "Places search placeholder");
         assertEquals(ADD_PLACE, places.getAddPlaceButtonText(), "Add place button");
         closeSignInIfShown();
 
-        // Step 4 - Click About us
         AboutPage about = places.getHeader().openAbout();
         assertTrue(about.isLoaded(), "About page is not loaded");
         assertTrue(driver.getCurrentUrl().endsWith(ABOUT_US_HASH),
                 "Expected URL to end with " + ABOUT_US_HASH + " but was " + driver.getCurrentUrl());
         assertEquals(ABOUT_HEADING, about.getHeaderText(), "About heading");
 
-        // Step 5 - Click the GREENCITY logo
-        HomePage home = places.getHeader().openHome();
+        HomePage home = about.getHeader().openHome();
         assertTrue(home.isLoaded(), "Home page is not loaded after the logo");
         assertTrue(driver.getCurrentUrl().matches(HOME_ROUTE),
                 "Logo opened " + driver.getCurrentUrl());
@@ -81,7 +76,7 @@ public class HeadersOpenGreenCitySectionsTest extends BaseTestRunner {
         try {
             new AuthModal(driver).waitUntilSignInOpen().close();
         } catch (TimeoutException ignored) {
-            // the modal did not appear
+            // Places opens sign-in for a guest. Continue when the modal is already gone.
         }
     }
 }

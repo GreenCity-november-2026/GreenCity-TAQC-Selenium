@@ -64,6 +64,11 @@ public class StatRow extends BaseComponent {
         startHabitButton.click();
     }
 
+    public String getStartHabitButtonText() {
+        waitUntilElementVisible(startHabitButton);
+        return startHabitButton.getText().trim();
+    }
+
     public String getPlaceLinkText() {
         return placeLink.getText().trim();
     }
