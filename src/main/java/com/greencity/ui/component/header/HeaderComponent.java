@@ -4,6 +4,7 @@ import com.greencity.ui.component.BaseComponent;
 import com.greencity.ui.modal.auth.AuthModal;
 import com.greencity.ui.page.about.AboutPage;
 import com.greencity.ui.page.events.EventsListPage;
+import com.greencity.ui.page.homepage.HomePage;
 import com.greencity.ui.page.news.NewsListPage;
 import com.greencity.ui.page.places.PlacesPage;
 import lombok.Getter;
@@ -32,6 +33,7 @@ public class HeaderComponent extends BaseComponent {
             "[aria-label='language switcher'] [role='option'] span");
     private static final By WARNING = By.cssSelector(
             "button.warning_button_comment");
+    private static final String ACTIVE_CLASS = "active-link";
 
     @Getter
     @FindBy(xpath = ".//img[@src='assets/img/logo.svg']")
@@ -78,6 +80,23 @@ public class HeaderComponent extends BaseComponent {
 
     public void openUbs() {
         openSection("/ubs");
+    }
+
+    public HomePage openHome() {
+        waitUntilElementClickable(logo);
+        logo.click();
+        wait.until(ExpectedConditions.urlMatches(".*#/greenCity/?$"));
+        return new HomePage(driver);
+    }
+
+    public boolean isEcoNewsActive() {
+        return isSectionActive("/greenCity/news");
+    }
+
+    public boolean isSectionActive(String route) {
+        WebElement link = wait.until(driver -> visibleControl(routeLink(route)));
+        String classes = link.getDomAttribute("class");
+        return classes != null && classes.contains(ACTIVE_CLASS);
     }
 
     public String getLanguage() {
