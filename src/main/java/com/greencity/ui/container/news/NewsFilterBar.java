@@ -27,13 +27,22 @@ public class NewsFilterBar extends BaseComponent {
         this.tags = new TagFilter(driver);
     }
 
+    /**
+     * Відкриває поле і записує весь текст однією подією input.
+     * Пошук слухає кожну зміну значення і одразу запитує список,
+     * тому набір по одній літері лишає в польоті кілька відповідей,
+     * і пізніша відповідь для коротшого тексту повертає повний список.
+     */
     public void search(String text) {
         if (OptionalFind.displayed(driver, searchInput) == null) {
             OptionalFind.click(driver, searchToggle);
         }
         WebElement input = OptionalFind.displayed(driver, searchInput);
-        input.clear();
-        input.sendKeys(text);
+        threadJs.executeScript(
+                "arguments[0].value = arguments[1];"
+                        + "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));",
+                input,
+                text);
     }
 
     public void clearSearch() {

@@ -7,6 +7,7 @@ import com.greencity.ui.container.news.RelatedNews;
 import com.greencity.ui.page.GreenCityPage;
 import lombok.Getter;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 
 public class NewsDetailPage extends GreenCityPage {
@@ -15,6 +16,7 @@ public class NewsDetailPage extends GreenCityPage {
     private static final By PUBLISH = By.cssSelector("app-news-preview-page button.primary-global-button");
     private static final By EDIT = By.cssSelector("app-eco-news-detail .edit-news");
     private static final By DELETE = By.cssSelector("app-eco-news-detail button.delete-news-button");
+    private static final By POSTING_LOADER = By.cssSelector("app-post-news-loader");
 
     @Getter
     private final NewsContent content;
@@ -33,6 +35,23 @@ public class NewsDetailPage extends GreenCityPage {
     @Override
     protected String getRoute() {
         return ".*#/greenCity/news/(?:\\d+|preview)(?:[/?#].*)?$";
+    }
+
+    /**
+     * Окрім хедера і футера чекає заголовок новини.
+     * Маршрут збігається раніше, ніж Angular підставляє дані статті.
+     */
+    @Override
+    public boolean isLoaded() {
+        boolean loaded = super.isLoaded();
+        wait.until(ignored -> {
+            try {
+                return !getTitle().isBlank();
+            } catch (StaleElementReferenceException ex) {
+                return false;
+            }
+        });
+        return loaded;
     }
 
     public boolean isPreview() {
@@ -83,6 +102,6 @@ public class NewsDetailPage extends GreenCityPage {
     }
 
     public boolean isPosting() {
-        return OptionalFind.displayed(driver, By.cssSelector("app-post-news-loader")) != null;
+        return OptionalFind.displayed(driver, POSTING_LOADER) != null;
     }
 }
