@@ -124,4 +124,14 @@ public class NewsListPage extends GreenCityPage {
                 ExpectedConditions.presenceOfElementLocated(CARDS),
                 ExpectedConditions.presenceOfElementLocated(EMPTY)));
     }
+
+    public NewsListPage switchLanguage(String language) {
+        if (language.equals(header.getLanguage())) {
+            return this;
+        }
+        String titleBefore = getPageTitle();
+        header.selectLanguage(language);
+        wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(PAGE_TITLE, titleBefore)));
+        return this;
+    }
 }
