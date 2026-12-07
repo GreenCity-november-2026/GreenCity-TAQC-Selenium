@@ -161,6 +161,12 @@ public class FooterComponent extends BaseComponent {
         return links;
     }
 
+    @Step("Get footer Eco news link text")
+    public String getEcoNewsLinkText() {
+        waitUntilElementVisible(ecoNewsLink);
+        return ecoNewsLink.getText().trim();
+    }
+
     private void clickLink(WebElement link) {
         scrollToElementJs(link);
         link.click();
