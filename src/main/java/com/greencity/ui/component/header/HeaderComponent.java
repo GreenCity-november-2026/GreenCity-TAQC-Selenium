@@ -7,6 +7,7 @@ import com.greencity.ui.page.events.EventsListPage;
 import com.greencity.ui.page.homepage.HomePage;
 import com.greencity.ui.page.news.NewsListPage;
 import com.greencity.ui.page.places.PlacesPage;
+import io.qameta.allure.Step;
 import lombok.Getter;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -217,5 +218,10 @@ public class HeaderComponent extends BaseComponent {
             }
         }
         return null;
+    }
+
+    @Step("Get text from Sign Up button")
+    public String getSignUpText() {
+        return wait.until(driver -> visibleControl(SIGN_UP)).getText().trim();
     }
 }

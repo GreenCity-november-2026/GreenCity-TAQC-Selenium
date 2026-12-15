@@ -125,6 +125,16 @@ public class NewsListPage extends GreenCityPage {
                 ExpectedConditions.presenceOfElementLocated(EMPTY)));
     }
 
+    public NewsListPage switchLanguage(String language) {
+        if (language.equals(header.getLanguage())) {
+            return this;
+        }
+        String titleBefore = getPageTitle();
+        header.selectLanguage(language);
+        wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(PAGE_TITLE, titleBefore)));
+        return this;
+    }
+
     public boolean isViewToggleVisible() {
         return OptionalFind.displayed(driver, GALLERY_BUTTON) != null
                 && OptionalFind.displayed(driver, LIST_BUTTON) != null;
