@@ -39,12 +39,16 @@ public class HomeStats extends BaseComponent {
         return rows;
     }
 
-    @Step("Get statistics '{name}'")
-    public String getStat(String name) {
+    @Step("Get statistics row '{name}'")
+    public StatRow getRow(String name) {
         return getRows().stream()
                 .filter(row -> row.getTitle().toLowerCase().contains(name.toLowerCase()))
-                .map(StatRow::getCounterText)
                 .findFirst()
                 .orElseThrow(() -> new NoSuchElementException("No stat row contains: " + name));
+    }
+
+    @Step("Get statistics '{name}'")
+    public String getStat(String name) {
+        return getRow(name).getCounterText();
     }
 }

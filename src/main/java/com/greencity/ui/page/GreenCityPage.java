@@ -1,5 +1,6 @@
 package com.greencity.ui.page;
 
+import com.greencity.ui.component.OptionalFind;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -16,14 +17,14 @@ public abstract class GreenCityPage extends BasePage {
     protected abstract String getRoute();
 
     /**
-     * Чекає маршрут сторінки і видимі хедер та футер.
-     * Пошук іде за локатором, бо після переходу Angular замінює ці вузли,
-     * і вже знайдений елемент стає stale.
+     * Waits for the route and looks up a visible header and footer on every check.
+     * After navigation Angular replaces those nodes, so elements captured when the
+     * page object was created are not used for this check.
      */
     public boolean isLoaded() {
         wait.until(ExpectedConditions.urlMatches(getRoute()));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(HEADER));
-        wait.until(ExpectedConditions.visibilityOfElementLocated(FOOTER));
-        return header.isDisplayed() && footer.isDisplayed();
+        wait.until(ignored -> OptionalFind.displayed(driver, HEADER) != null
+                && OptionalFind.displayed(driver, FOOTER) != null);
+        return true;
     }
 }

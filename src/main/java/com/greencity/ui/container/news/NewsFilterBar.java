@@ -28,10 +28,10 @@ public class NewsFilterBar extends BaseComponent {
     }
 
     /**
-     * Відкриває поле і записує весь текст однією подією input.
-     * Пошук слухає кожну зміну значення і одразу запитує список,
-     * тому набір по одній літері лишає в польоті кілька відповідей,
-     * і пізніша відповідь для коротшого тексту повертає повний список.
+     * Opens the field and writes the whole text in one input event.
+     * Search listens to every value change and requests the list immediately,
+     * so typing one letter at a time leaves several responses in flight,
+     * and a later response for the shorter text brings back the full list.
      */
     public void search(String text) {
         if (OptionalFind.displayed(driver, searchInput) == null) {
