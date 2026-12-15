@@ -51,4 +51,10 @@ public class HomeStats extends BaseComponent {
     public String getStat(String name) {
         return getRow(name).getCounterText();
     }
+
+    @Step("Get community heading")
+    public String getCaption() {
+        waitUntilElementVisible(caption);
+        return caption.getText().trim();
+    }
 }
