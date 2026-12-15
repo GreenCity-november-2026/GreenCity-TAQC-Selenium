@@ -14,8 +14,8 @@ public class NewsCard extends BaseComponent {
     private final By title = By.cssSelector("h3");
     private final By galleryText = By.cssSelector(".list-text");
     private final By listText = By.cssSelector(".eco-news_list-content-text");
-    private final By galleryTags = By.cssSelector(".ul-eco-buttons > span:first-child");
-    private final By listTags = By.cssSelector(".eco-news_list-tag > span:first-child");
+    private final By galleryTags = By.cssSelector(".ul-eco-buttons > span:not(.tag-divider)");
+    private final By listTags = By.cssSelector(".eco-news_list-tag > span:not(.tag-divider)");
     private final By galleryDate = By.cssSelector("p.user-data-text-date.text-nowrap span");
     private final By listDate = By.cssSelector("p.eco-news_data-text-date span.text");
     private final By galleryAuthor = By.cssSelector("span.mw");

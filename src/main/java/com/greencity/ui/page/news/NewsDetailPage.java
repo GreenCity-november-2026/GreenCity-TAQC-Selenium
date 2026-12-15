@@ -7,6 +7,7 @@ import com.greencity.ui.container.news.RelatedNews;
 import com.greencity.ui.page.GreenCityPage;
 import lombok.Getter;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 
 public class NewsDetailPage extends GreenCityPage {
@@ -15,6 +16,10 @@ public class NewsDetailPage extends GreenCityPage {
     private static final By PUBLISH = By.cssSelector("app-news-preview-page button.primary-global-button");
     private static final By EDIT = By.cssSelector("app-eco-news-detail .edit-news");
     private static final By DELETE = By.cssSelector("app-eco-news-detail button.delete-news-button");
+    private static final By POSTING_LOADER = By.cssSelector("app-post-news-loader");
+    private static final By TWITTER = By.cssSelector("img.news-links-img[alt='twitter']");
+    private static final By LINKEDIN = By.cssSelector("img.news-links-img[alt='linkedin']");
+    private static final By FACEBOOK = By.cssSelector("img.news-links-img[alt='facebook']");
 
     @Getter
     private final NewsContent content;
@@ -33,6 +38,25 @@ public class NewsDetailPage extends GreenCityPage {
     @Override
     protected String getRoute() {
         return ".*#/greenCity/news/(?:\\d+|preview)(?:[/?#].*)?$";
+    }
+
+    /**
+     * Waits for the news title in addition to the header and footer.
+     * The route matches before Angular fills in the article data.
+     */
+    @Override
+    public boolean isLoaded() {
+        if (!super.isLoaded()) {
+            return false;
+        }
+        wait.until(ignored -> {
+            try {
+                return !getTitle().isBlank();
+            } catch (StaleElementReferenceException ex) {
+                return false;
+            }
+        });
+        return true;
     }
 
     public boolean isPreview() {
@@ -74,6 +98,12 @@ public class NewsDetailPage extends GreenCityPage {
         return OptionalFind.displayed(driver, EDIT) != null;
     }
 
+    public boolean hasShareLinks() {
+        return OptionalFind.displayed(driver, TWITTER) != null
+                && OptionalFind.displayed(driver, LINKEDIN) != null
+                && OptionalFind.displayed(driver, FACEBOOK) != null;
+    }
+
     public NewsDetailPage publish() {
         if (!isPreview()) {
             throw new IllegalStateException("Publish is available from the news preview only.");
@@ -83,6 +113,6 @@ public class NewsDetailPage extends GreenCityPage {
     }
 
     public boolean isPosting() {
-        return OptionalFind.displayed(driver, By.cssSelector("app-post-news-loader")) != null;
+        return OptionalFind.displayed(driver, POSTING_LOADER) != null;
     }
 }

@@ -134,4 +134,20 @@ public class NewsListPage extends GreenCityPage {
         wait.until(ExpectedConditions.not(ExpectedConditions.textToBe(PAGE_TITLE, titleBefore)));
         return this;
     }
+
+    public boolean isViewToggleVisible() {
+        return OptionalFind.displayed(driver, GALLERY_BUTTON) != null
+                && OptionalFind.displayed(driver, LIST_BUTTON) != null;
+    }
+
+    public boolean isItemCounterVisible() {
+        return OptionalFind.displayed(driver, REMAINING_COUNT) != null;
+    }
+
+    public int getLoadedItemsCount() {
+        return wait.until(driver -> {
+            int count = getItemsCount();
+            return count > 0 ? count : null;
+        });
+    }
 }

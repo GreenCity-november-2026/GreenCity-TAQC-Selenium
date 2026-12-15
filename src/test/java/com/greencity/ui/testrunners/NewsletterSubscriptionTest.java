@@ -93,7 +93,7 @@ public class NewsletterSubscriptionTest extends BaseTestRunner {
         subscribeForm.subscribe(EMPTY_STRING);
         String placeholder_after_empty = subscribeForm.getPlaceholder();
         String text_after_empty = subscribeForm.getTextOfInput();
-        assertEquals(DEFAULT_PLACEHOLDER, placeholder_after_send, "Text of default placeholder mismatch: " +
+        assertEquals(DEFAULT_PLACEHOLDER, placeholder_after_empty, "Text of default placeholder mismatch: " +
                 "Expected: '" + DEFAULT_PLACEHOLDER + "', but Actual: '" + placeholder_after_empty + "'.");
         assertEquals(EMPTY_STRING, text_after_empty, "Default text of input mismatch: '"
                 + text_after_empty + "'.");

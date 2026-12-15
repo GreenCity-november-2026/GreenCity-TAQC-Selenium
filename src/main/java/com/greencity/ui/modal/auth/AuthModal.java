@@ -17,9 +17,6 @@ public class AuthModal extends BaseModal {
             ".alert-general-error, .error-message, .validation-email-error, .validation-password-error");
     private static final By SNACK_BAR = By.cssSelector("mat-snack-bar-container");
 
-    @FindBy(css = ".close-modal-window")
-    private WebElement closeButton;
-
     @FindBy(css = "#email")
     private WebElement emailInput;
 
@@ -45,12 +42,22 @@ public class AuthModal extends BaseModal {
         super(driver, ROOT);
     }
 
+    /**
+     * Closes the sign-in dialog. The listener is on the anchor and calls the dialog close method.
+     * The anchor is much wider than the icon, so the click goes to the icon, then a bubbling
+     * click is dispatched on every close anchor in the open dialog.
+     */
     @Override
     @Step("Close auth modal")
     public void close() {
-        waitUntilElementClickable(closeButton);
-        closeButton.click();
-        waitUntilElementInvisible(rootElement);
+        WebElement icon = wait.until(ExpectedConditions.elementToBeClickable(
+                By.cssSelector("app-auth-modal img.cross-btn")));
+        icon.click();
+        threadJs.executeScript(
+                "document.querySelectorAll('app-auth-modal a.close-modal-window').forEach(link =>"
+                        + " link.dispatchEvent(new MouseEvent('click',"
+                        + " {bubbles: true, cancelable: true, composed: true, view: window})));");
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(ROOT));
     }
 
     public AuthModal waitUntilSignInOpen() {
