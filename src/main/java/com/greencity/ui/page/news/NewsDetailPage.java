@@ -17,6 +17,9 @@ public class NewsDetailPage extends GreenCityPage {
     private static final By EDIT = By.cssSelector("app-eco-news-detail .edit-news");
     private static final By DELETE = By.cssSelector("app-eco-news-detail button.delete-news-button");
     private static final By POSTING_LOADER = By.cssSelector("app-post-news-loader");
+    private static final By TWITTER = By.cssSelector("img.news-links-img[alt='twitter']");
+    private static final By LINKEDIN = By.cssSelector("img.news-links-img[alt='linkedin']");
+    private static final By FACEBOOK = By.cssSelector("img.news-links-img[alt='facebook']");
 
     @Getter
     private final NewsContent content;
@@ -38,12 +41,14 @@ public class NewsDetailPage extends GreenCityPage {
     }
 
     /**
-     * Окрім хедера і футера чекає заголовок новини.
-     * Маршрут збігається раніше, ніж Angular підставляє дані статті.
+     * Waits for the news title in addition to the header and footer.
+     * The route matches before Angular fills in the article data.
      */
     @Override
     public boolean isLoaded() {
-        boolean loaded = super.isLoaded();
+        if (!super.isLoaded()) {
+            return false;
+        }
         wait.until(ignored -> {
             try {
                 return !getTitle().isBlank();
@@ -51,7 +56,7 @@ public class NewsDetailPage extends GreenCityPage {
                 return false;
             }
         });
-        return loaded;
+        return true;
     }
 
     public boolean isPreview() {
@@ -91,6 +96,12 @@ public class NewsDetailPage extends GreenCityPage {
 
     public boolean canEdit() {
         return OptionalFind.displayed(driver, EDIT) != null;
+    }
+
+    public boolean hasShareLinks() {
+        return OptionalFind.displayed(driver, TWITTER) != null
+                && OptionalFind.displayed(driver, LINKEDIN) != null
+                && OptionalFind.displayed(driver, FACEBOOK) != null;
     }
 
     public NewsDetailPage publish() {

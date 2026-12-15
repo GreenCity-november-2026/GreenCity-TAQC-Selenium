@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class NewsFilterSearchTest extends BaseTestRunner {
     private static final DateTimeFormatter NEWS_DATE = DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH);
-        // test
+
     @Test
     void guestFiltersByEducationThenEvents() {
         homePage.getHeader().selectLanguage("En");
@@ -31,18 +31,42 @@ public class NewsFilterSearchTest extends BaseTestRunner {
 
         list.getFilterBar().getTags().select("Education");
         new WebDriverWait(driver, Duration.ofSeconds(10)).until(driver ->
-                list.getItemsCount() != countBefore && cardsMatch(list, "Education"));
+                list.getItemsCount() != countBefore
+                        && selectedAre(list, "Education")
+                        && cardsMatch(list, "Education"));
 
+        int educationCount = list.getItemsCount();
         list.getFilterBar().getTags().select("Events");
         new WebDriverWait(driver, Duration.ofSeconds(10)).until(driver ->
-                cardsMatch(list, "Education", "Events") && newestFirst(list));
+                list.getItemsCount() != educationCount
+                        && selectedAre(list, "Education", "Events")
+                        && cardsMatch(list, "Education", "Events")
+                        && hasCardWithout(list, "Events", "Education")
+                        && newestFirst(list));
+    }
+
+    private static boolean selectedAre(NewsListPage list, String... tags) {
+        List<String> selected = list.getFilterBar().getTags().getSelectedTags().stream()
+                .map(String::toLowerCase)
+                .filter(value -> !value.isBlank())
+                .distinct()
+                .toList();
+        List<String> expected = Arrays.stream(tags).map(String::toLowerCase).distinct().toList();
+        return selected.size() == expected.size() && selected.containsAll(expected);
     }
 
     private static boolean cardsMatch(NewsListPage list, String... tags) {
         List<NewsCard> cards = list.getCards();
         return !cards.isEmpty() && cards.stream().allMatch(card ->
-                Arrays.stream(tags).anyMatch(tag ->
-                        card.getTags().stream().anyMatch(value -> value.equalsIgnoreCase(tag))));
+                Arrays.stream(tags).anyMatch(tag -> hasTag(card, tag)));
+    }
+
+    private static boolean hasCardWithout(NewsListPage list, String tag, String excluded) {
+        return list.getCards().stream().anyMatch(card -> hasTag(card, tag) && !hasTag(card, excluded));
+    }
+
+    private static boolean hasTag(NewsCard card, String tag) {
+        return card.getTags().stream().anyMatch(value -> value.equalsIgnoreCase(tag));
     }
 
     private static boolean newestFirst(NewsListPage list) {
