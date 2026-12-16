@@ -1,0 +1,19 @@
+{
+  "ecoNews": {
+    "title": "Еко новини",
+    "tags": {
+      "news": "Новини",
+      "events": "Події",
+      "education": "Освіта",
+      "initiatives": "Ініціативи",
+      "ads": "Оголошення"
+    },
+    "createNews": "Створити новину",
+    "backToNews": "Повернутися",
+    "relatedNews": "Може бути цікавим для вас",
+    "saved": "Збережені"
+  },
+  "auth": {
+    "signInTitle": "З поверненням!"
+  }
+}

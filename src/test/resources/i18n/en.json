@@ -1,0 +1,19 @@
+{
+  "ecoNews": {
+    "title": "Eco news",
+    "tags": {
+      "news": "News",
+      "events": "Events",
+      "education": "Education",
+      "initiatives": "Initiatives",
+      "ads": "Ads"
+    },
+    "createNews": "Create news",
+    "backToNews": "Back to News",
+    "relatedNews": "May be interesting for you",
+    "saved": "Saved"
+  },
+  "auth": {
+    "signInTitle": "Welcome back!"
+  }
+}
