@@ -26,6 +26,7 @@ jobs:
 
       - name: Run localization tests
         env:
+          BASE_UI_URL: https://www.greencity.cx.ua/#/greenCity
           UI_LANGUAGE: ${{ matrix.language }}
         run: mvn -B test -Plocalization -Dui.language=${{ matrix.language }}
 
