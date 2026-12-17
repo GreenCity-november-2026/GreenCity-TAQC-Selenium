@@ -2,6 +2,7 @@ package com.greencity.ui.testrunners;
 
 import com.greencity.ui.page.homepage.HomePage;
 import com.greencity.utils.TestValueProvider;
+import com.greencity.utils.UiText;
 import io.github.bonigarcia.wdm.WebDriverManager;
 import io.qameta.allure.Step;
 import org.junit.jupiter.api.AfterEach;
@@ -10,6 +11,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class BaseTestRunner {
     protected WebDriver driver;
@@ -27,7 +31,11 @@ public class BaseTestRunner {
         initDriver();
         driver.get(testValueProvider.getBaseUIUrl());
         homePage = new HomePage(driver);
-        homePage.getHeader().selectLanguage(testValueProvider.getUiLanguage());
+        String language = testValueProvider.getUiLanguage();
+        homePage.getHeader().selectLanguage(language);
+        String heroTitle = new UiText(language).get("homepage.header.caption");
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(d -> heroTitle.equals(homePage.getHero().getTitle()));
     }
 
     @Step("init ChromeDriver")
