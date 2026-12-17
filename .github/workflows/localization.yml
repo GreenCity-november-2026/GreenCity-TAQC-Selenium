@@ -1,0 +1,38 @@
+name: Localization
+
+on:
+  push:
+    branches:
+      - localization
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ui:
+    name: UI ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [En, Uk]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run localization tests
+        env:
+          UI_LANGUAGE: ${{ matrix.language }}
+        run: mvn -B test -Plocalization -Dui.language=${{ matrix.language }}
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.language }}
+          path: target/allure-results
+          if-no-files-found: ignore

@@ -1,6 +1,9 @@
 base.ui.url=https://www.greencity.cx.ua/#/greenCity
 base.api.url=https://api-greencity.azurewebsites.net/
 
+# En or Uk. -Dui.language and UI_LANGUAGE override this value.
+ui.language=En
+
 user.email=your.user@example.com
 user.name=Your User Name
 user.password=your_password
