@@ -61,4 +61,38 @@ public class TestValueProvider {
     public String getJDBCGreenCityURL() {
         return properties != null ? properties.getProperty("JDBCGreenCityURL") : System.getenv("JDBC_GREENCITY_URL");
     }
+
+    public boolean isAuthorizedUser() {
+        String value = firstNonBlank(
+                System.getProperty("user.authorized"),
+                System.getenv("USER_AUTHORIZED"),
+                properties != null ? properties.getProperty("user.authorized") : null);
+        return Boolean.parseBoolean(value);
+    }
+
+    public String getUiLanguage() {
+        String language = firstNonBlank(
+                System.getProperty("ui.language"),
+                System.getenv("UI_LANGUAGE"),
+                properties != null ? properties.getProperty("ui.language") : null);
+        if (language == null) {
+            return "En";
+        }
+        if ("en".equalsIgnoreCase(language)) {
+            return "En";
+        }
+        if ("uk".equalsIgnoreCase(language)) {
+            return "Uk";
+        }
+        throw new IllegalArgumentException("Supported languages: En, Uk");
+    }
+
+    private static String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value.trim();
+            }
+        }
+        return null;
+    }
 }

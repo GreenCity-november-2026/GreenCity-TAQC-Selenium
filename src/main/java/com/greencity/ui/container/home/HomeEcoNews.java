@@ -54,6 +54,12 @@ public class HomeEcoNews extends BaseComponent {
                 .open();
     }
 
+    @Step("Get 'Read all news' text")
+    public String getReadAllNewsText() {
+        scrollToElementJs(readAllNewsLink);
+        return readAllNewsLink.getText().trim();
+    }
+
     @Step("Click 'Read all news'")
     public NewsListPage readAllNews() {
         scrollToElementJs(readAllNewsLink);
