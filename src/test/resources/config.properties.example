@@ -8,6 +8,9 @@ user.email=your.user@example.com
 user.name=Your User Name
 user.password=your_password
 
+# Guest tests stay signed out. mvn test -Pauthorized signs in with the user above.
+user.authorized=false
+
 admin.email=admin@example.com
 admin.name=Admin Name
 admin.password=admin_password

@@ -1,5 +1,6 @@
 package com.greencity.ui.testrunners;
 
+import com.greencity.ui.modal.auth.AuthModal;
 import com.greencity.ui.page.homepage.HomePage;
 import com.greencity.utils.TestValueProvider;
 import com.greencity.utils.UiText;
@@ -33,9 +34,28 @@ public class BaseTestRunner {
         homePage = new HomePage(driver);
         String language = testValueProvider.getUiLanguage();
         homePage.getHeader().selectLanguage(language);
+        if (testValueProvider.isAuthorizedUser()) {
+            signInAsConfiguredUser();
+            driver.get(testValueProvider.getBaseUIUrl());
+            homePage = new HomePage(driver);
+            homePage.getHeader().selectLanguage(language);
+        }
         String heroTitle = new UiText(language).get("homepage.header.caption");
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(d -> heroTitle.equals(homePage.getHero().getTitle()));
+    }
+
+    private void signInAsConfiguredUser() {
+        String email = testValueProvider.getUserEmail();
+        String password = testValueProvider.getUserPassword();
+        if (email == null || email.isBlank() || password == null || password.isBlank()) {
+            throw new IllegalStateException("Authorized run needs user.email and user.password");
+        }
+        AuthModal modal = homePage.getHeader().openSignIn();
+        modal.signIn(email, password);
+        if (modal.isOpen()) {
+            throw new IllegalStateException("Sign in failed: " + modal.getError());
+        }
     }
 
     @Step("init ChromeDriver")

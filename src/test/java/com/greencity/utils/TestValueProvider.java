@@ -62,6 +62,14 @@ public class TestValueProvider {
         return properties != null ? properties.getProperty("JDBCGreenCityURL") : System.getenv("JDBC_GREENCITY_URL");
     }
 
+    public boolean isAuthorizedUser() {
+        String value = firstNonBlank(
+                System.getProperty("user.authorized"),
+                System.getenv("USER_AUTHORIZED"),
+                properties != null ? properties.getProperty("user.authorized") : null);
+        return Boolean.parseBoolean(value);
+    }
+
     public String getUiLanguage() {
         String language = firstNonBlank(
                 System.getProperty("ui.language"),
