@@ -59,6 +59,11 @@ public class NewsContent extends BaseComponent {
         return src != null && src.contains("liked.png");
     }
 
+    public boolean isLikeEnabled() {
+        WebElement button = OptionalFind.displayed(section(), likeButton);
+        return button != null && !OptionalFind.hasClass(button, "disable");
+    }
+
     public void like() {
         OptionalFind.click(section(), likeButton);
     }

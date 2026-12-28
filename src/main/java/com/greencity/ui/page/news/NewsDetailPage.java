@@ -94,6 +94,10 @@ public class NewsDetailPage extends GreenCityPage {
         OptionalFind.click(driver, DELETE);
     }
 
+    public boolean canDelete() {
+        return OptionalFind.displayed(driver, DELETE) != null;
+    }
+
     public boolean canEdit() {
         return OptionalFind.displayed(driver, EDIT) != null;
     }

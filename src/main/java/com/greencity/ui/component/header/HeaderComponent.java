@@ -35,6 +35,7 @@ public class HeaderComponent extends BaseComponent {
     private static final By WARNING = By.cssSelector(
             "button.warning_button_comment");
     private static final String ACTIVE_CLASS = "active-link";
+    private static final By SAVED = By.cssSelector("li.bookmark-icon");
 
     @Getter
     @FindBy(xpath = ".//img[@src='assets/img/logo.svg']")
@@ -218,6 +219,12 @@ public class HeaderComponent extends BaseComponent {
             }
         }
         return null;
+    }
+
+    public NewsListPage openSaved() {
+        clickHeaderControl(SAVED);
+        wait.until(ExpectedConditions.urlContains("#/greenCity/news?isBookmark=true"));
+        return new NewsListPage(driver);
     }
 
     @Step("Get text from Sign Up button")
