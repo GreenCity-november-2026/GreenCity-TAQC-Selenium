@@ -1,5 +1,6 @@
 package com.greencity.ui.modal.auth;
 
+import com.greencity.ui.component.OptionalFind;
 import com.greencity.ui.modal.BaseModal;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
@@ -58,6 +59,10 @@ public class AuthModal extends BaseModal {
                         + " link.dispatchEvent(new MouseEvent('click',"
                         + " {bubbles: true, cancelable: true, composed: true, view: window})));");
         wait.until(ExpectedConditions.invisibilityOfElementLocated(ROOT));
+    }
+
+    public static boolean isShown(WebDriver driver) {
+        return OptionalFind.displayed(driver, ROOT) != null;
     }
 
     public AuthModal waitUntilSignInOpen() {
